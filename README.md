@@ -27,19 +27,53 @@ This project implements a structured UVM testbench to verify the functional corr
 - **Simulator:** QuestaSim / VCS / Xcelium
 
 ## 📁 Project Structure
+## Project Structure
+
 ```
-├── rtl/          # 1x3 Router DUT
-├── tb/
-│   ├── env/      # UVM Environment
-│   ├── agent/    # Input & Output Agents
-│   ├── seq/      # Sequences
-│   └── test/     # Test classes
-├── sim/          # Run scripts & Makefile
-└── docs/         # Architecture diagrams
+1x3_router_uvm/
+├── rtl/                          # Design Under Test (DUT)
+│   └── router.sv                 # 1x3 router RTL
+│
+├── tb/                           # UVM Testbench
+│   ├── env/
+│   │   └── router_env.sv         # Top-level UVM environment
+│   │
+│   ├── src_agent/                # Source-side agent (active)
+│   │   ├── src_agent.sv          # UVM agent wrapper
+│   │   ├── src_driver.sv         # Drives packets into DUT
+│   │   ├── src_monitor.sv        # Observes input port
+│   │   └── src_sequencer.sv      # Sequencer for source
+│   │
+│   ├── dest_agent/               # Destination-side agent (passive, x3)
+│   │   ├── dest_agent.sv         # UVM agent wrapper
+│   │   ├── dest_monitor.sv       # Observes output ports 0, 1, 2
+│   │   └── dest_sequencer.sv     # Sequencer for destination
+│   │
+│   ├── seq/                      # Sequences & transactions
+│   │   ├── router_seq_item.sv    # Base transaction (packet)
+│   │   ├── src_sequences.sv      # Source-side sequences
+│   │   └── dest_sequences.sv     # Destination-side sequences
+│   │
+│   ├── scoreboard/
+│   │   └── router_scoreboard.sv  # Checks routing correctness
+│   │
+│   ├── coverage/
+│   │   └── router_coverage.sv    # Functional coverage groups
+│   │
+│   └── test/                     # Test classes
+│       ├── router_base_test.sv   # Base test (extended by all)
+│       ├── src_test.sv           # Source-side directed tests
+│       └── dest_test.sv          # Destination-side tests
+│
+├── sim/                          # Synopsys VCS simulation scripts
+│   ├── Makefile                  # compile & run targets
+│
+├── .gitignore                    # Excludes simv, csrc/, *.log
+└── README.md                     # This file
 ```
 
 ## 🚀 How to Run
 ```bash
 cd sim/
-make run TEST=router_sanity_test
+make run TEST=router_base_test
 ```
